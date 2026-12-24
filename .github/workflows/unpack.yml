@@ -1,0 +1,46 @@
+name: Unpack and build
+
+on:
+  push:
+    paths: [update.zip]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unpack-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Extract update.zip
+        env:
+          FILE_LIST: ${{ runner.temp }}/files
+        run: python3 .github/scripts/unpack.py
+      - name: Commit and push
+        id: commit
+        env:
+          FILE_LIST: ${{ runner.temp }}/files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f --pathspec-from-file="$FILE_LIST" --pathspec-file-nul
+          git rm -q --cached update.zip
+          git commit -m "Unpack update.zip"
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: unpack
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.unpack.outputs.sha }}
