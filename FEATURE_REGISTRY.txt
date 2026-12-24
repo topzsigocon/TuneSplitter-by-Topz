@@ -1,0 +1,34 @@
+TUNESPLITTER BY TOPZ
+FEATURE REGISTRY
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+Status values: PLANNED, IN PROGRESS, IMPLEMENTED, TESTED, COMPLETED, BLOCKED
+
+ID | Feature | Phase | Status
+F01 | Repository structure and Gradle build | 02 | PLANNED
+F02 | unpack.yml, build workflow, ci.yml | 02 | PLANNED
+F03 | Single and multiple file import, URI permissions | 03 | PLANNED
+F04 | Media inspection and validation | 03 | PLANNED
+F05 | Silence detection | 04 | PLANNED
+F06 | Transition detection | 04 | PLANNED
+F07 | Fade detection | 04 | PLANNED
+F08 | Fixed-duration splitting | 04 | PLANNED
+F09 | Hybrid detection and confidence warnings | 04 | PLANNED
+F10 | Overview and detailed waveform, zoom, scroll, ruler | 05 | PLANNED
+F11 | Manual markers, rename, trim, timestamp entry | 05 | PLANNED
+F12 | Undo and redo | 05 | PLANNED
+F13 | Playback, seek, loop, boundary preview, audio focus | 05 | PLANNED
+F14 | Batch queue, progress, cancel, retry, recovery | 06 | PLANNED
+F15 | Stream-copy and re-encode export | 06 | PLANNED
+F16 | Naming templates, destination, storage and overwrite checks | 06 | PLANNED
+F17 | Output verification and completion summary | 06 | PLANNED
+F18 | Metadata and artwork on exported copies | 07 | PLANNED
+F19 | Projects, autosave, access re-grant | 07 | PLANNED
+F20 | Detection and export presets | 08 | PLANNED
+F21 | Settings, appearance, accessibility, diagnostics | 08 | PLANNED
+F22 | Format matrix, long-file, low-memory and API tests | 09 | PLANNED
+F23 | Release signing, documentation, release notes | 10 | PLANNED
+
+UPDATE v0.2: F01 IMPLEMENTED (build not yet run); F02 IMPLEMENTED (not yet
+run on GitHub). Neither is TESTED or COMPLETED.

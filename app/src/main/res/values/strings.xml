@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">TuneSplitter</string>
+    <string name="title">TuneSplitter by Topz</string>
+    <string name="development_notice">Development build. Audio features are not available yet.</string>
+</resources>

@@ -1,0 +1,24 @@
+TUNESPLITTER BY TOPZ
+BUILD AND CI SPECIFICATION
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+build workflow: validate structure and Gradle wrapper; set up JDK and Android
+SDK; lint; unit tests; assemble debug APK; upload APK and reports. No commits
+or pushes. Release signing is a separate, secured step.
+
+ci.yml: workflow_dispatch; validation, lint, unit tests, build check. Write a
+report with commit/ref, run details, tool versions, checks, pass/fail and
+short error excerpts. Upload report and logs even on failure.
+
+Both: read-only repository permission, pinned actions, no secrets in logs,
+exact versions recorded. Instrumentation tests on API 29 and target API run
+on emulators, added when there is code to test.
+
+UPDATE v0.2 (2026-12-24)
+Pinned: Gradle 9.6.0, AGP 9.5.2, Kotlin 2.4.21, Compose BOM 2026.12.00,
+activity-compose 1.13.0, compileSdk 37.2, targetSdk 37, minSdk 29, JDK 17.
+Kotlin 2.5.0 was released this month and is deferred until validated.
+No Gradle wrapper yet: workflows install the pinned Gradle version.
+Known limit: each runner creates its own debug signing key, so uninstall the
+previous debug APK before installing a newer one.

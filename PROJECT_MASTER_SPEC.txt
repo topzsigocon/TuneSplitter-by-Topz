@@ -1,0 +1,360 @@
+TUNESPLITTER BY TOPZ
+MASTER TECHNICAL SPECIFICATION — PHASE 01
+Version: 0.1
+Status: Initial specification / architecture baseline
+Platform: Native Android
+Minimum OS: Android 10 (API 29)
+Development destination: GitHub
+Upload policy: Do not upload or push until the user explicitly authorizes it.
+
+============================================================
+1. PRODUCT VISION
+============================================================
+
+TuneSplitter by Topz is a professional native Android audio
+splitting workstation. Its primary purpose is to split one long
+audio file containing multiple songs into separate track files,
+using automatic detection, manual precision editing, or a hybrid
+workflow.
+
+This is a real production application. Mockups, nonfunctional
+prototypes, placeholder controls, simulated processing, and
+claims of completion without implementation and testing are not
+acceptable.
+
+Core principles:
+- Local/offline audio processing; no account or cloud dependency.
+- Preserve source files; editing is non-destructive.
+- Support long recordings within practical device memory limits.
+- Provide transparent progress, errors, and recoverable operations.
+- Keep the architecture modular, testable, and maintainable.
+- Support Android 10 (API 29) and later.
+
+============================================================
+2. DEFAULT PRODUCT DECISIONS
+============================================================
+
+Detection workflow:
+- Hybrid detection: automatic analysis plus manual adjustment.
+- Also provide automatic-only and manual-only modes.
+
+Initial supported input/output formats:
+- MP3, WAV, FLAC, M4A, AAC, and OGG, subject to codec and
+  container support on the target device/build.
+- The UI must clearly report unsupported codecs or containers.
+- Never silently change a file's format or quality.
+
+Project scope:
+- Complete professional audio splitting workstation.
+
+Network:
+- Offline-first. Core import, analysis, editing, splitting,
+  metadata operations, project saving, and export work locally.
+- No mandatory network connection, sign-in, or cloud service.
+
+============================================================
+3. CORE USER WORKFLOW
+============================================================
+
+1. User imports one or more audio files through Android's
+   Storage Access Framework.
+2. App validates container, codec, duration, sample rate,
+   channel count, and readable metadata.
+3. User selects detection mode and analysis settings.
+4. Analysis engine proposes song boundaries.
+5. Waveform editor displays proposed regions and markers.
+6. User previews and adjusts boundaries.
+7. User selects tracks and export settings.
+8. Batch engine processes segments.
+9. App verifies outputs and writes metadata where supported.
+10. User receives a completion summary and can open the output
+    folder or project.
+
+============================================================
+4. FUNCTIONAL MODULES
+============================================================
+
+A. Audio Import Manager
+- Import single or multiple files.
+- Handle content URIs and persist URI permissions where possible.
+- Validate file access and media properties.
+- Display file name, duration, codec, bitrate, sample rate,
+  channels, and file size when available.
+- Never modify the original source.
+
+B. Audio Analysis Engine
+- Silence detection with configurable threshold and minimum
+  silence duration.
+- Audio-level and transition analysis.
+- Fade-out/fade-in candidate detection.
+- Fixed-duration splitting.
+- Manual marker creation.
+- Hybrid analysis combining candidates and user edits.
+- Adjustable sensitivity and minimum/maximum track duration.
+- Detection confidence and review warnings.
+- Avoid treating short pauses inside a song as definite
+  boundaries.
+- Automatic detection proposes boundaries; user remains in
+  control of final cuts.
+
+C. Waveform Editor
+- Overview waveform and detailed timeline.
+- Horizontal scrolling and zoom.
+- Playhead and time ruler.
+- Add, move, rename, and delete markers.
+- Select, preview, trim, and split segments.
+- Numeric timestamp editing with millisecond display where
+  the underlying format permits meaningful precision.
+- Undo/redo for editing operations.
+- Boundary preview with adjustable pre-roll and post-roll.
+- Accessible controls and usable small-screen layout.
+
+D. Batch Split Engine
+- Split all or selected segments.
+- Queue and manage multiple jobs.
+- Sequential naming and custom naming templates.
+- Configurable output folder.
+- Progress per track and overall progress.
+- Pause/cancel where technically safe.
+- Retry failed jobs.
+- Detect insufficient storage before processing when possible.
+- Verify output existence, readability, and duration.
+- Preserve source files and avoid overwriting without consent.
+
+E. Export and Encoding
+- Prefer stream-copy/smart-cut for compatible formats when
+  accurate cuts are possible without re-encoding.
+- MP3 frame boundaries may constrain exact cut positions.
+- If re-encoding is required, expose codec, bitrate, sample rate,
+  and channel options where supported.
+- Clearly distinguish stream-copy from re-encoded output.
+- Never promise mathematically exact sample cuts for formats
+  whose frame/container constraints prevent them.
+- Provide output summary and error details.
+
+F. Metadata Manager
+- Edit title, artist, album, track number, year, genre, and
+  supported artwork.
+- Preserve existing tags when appropriate.
+- Write tags only to exported copies, not the source.
+- Report unsupported or failed metadata writes.
+
+G. Playback and Preview
+- Play/pause, seek, loop selected segment, and preview boundaries.
+- Provide playback speed options if supported.
+- Keep playback state separate from destructive processing.
+- Handle audio focus and lifecycle changes.
+
+H. Project Manager
+- Save editable project sessions locally.
+- Reopen projects and restore segment markers/settings.
+- Maintain undo/redo history where practical.
+- Autosave recoverable editing state.
+- Do not embed source audio unnecessarily; retain URI references
+  and explain when access must be re-granted.
+
+I. Settings and Presets
+- Detection presets and custom profiles.
+- Export presets and naming templates.
+- Default output location.
+- Appearance and accessibility settings.
+- Storage and temporary-file management.
+- Diagnostics and log export.
+
+============================================================
+5. TECHNICAL ARCHITECTURE
+============================================================
+
+Recommended baseline:
+- Kotlin
+- Jetpack Compose
+- Clean Architecture with MVVM presentation
+- Gradle Kotlin DSL
+- Hilt dependency injection
+- Room database for project/session metadata
+- DataStore for preferences
+- Android Storage Access Framework for file access
+- Media3 / platform media APIs for playback where appropriate
+- Dedicated audio processing module for decoding, analysis,
+  frame-aware segmentation, encoding, and verification
+- WorkManager for deferrable work and a foreground service for
+  user-visible long-running processing, subject to Android rules
+- JUnit and Android instrumentation tests
+
+Suggested modules:
+- app
+- core:common
+- core:model
+- core:database
+- core:storage
+- core:audio
+- core:testing
+- feature:home
+- feature:import
+- feature:analysis
+- feature:editor
+- feature:tracks
+- feature:export
+- feature:metadata
+- feature:projects
+- feature:settings
+
+Module boundaries must remain practical. Avoid splitting into
+modules merely for appearance.
+
+============================================================
+6. ANDROID COMPATIBILITY
+============================================================
+
+- Minimum SDK: 29 (Android 10).
+- Target and compile SDK: use the current stable SDK available
+  when implementation begins.
+- Respect scoped storage and URI permissions.
+- Handle background execution restrictions across Android 10+.
+- Test lifecycle interruptions, low-memory conditions, and
+  storage permission/access failures.
+- Do not assume every device supports every codec or profile.
+- Feature-detect platform capabilities and report limitations.
+- Test at minimum API 29 and the current target API.
+
+============================================================
+7. DATA SAFETY AND RELIABILITY
+============================================================
+
+- Original audio is read-only throughout normal workflows.
+- Write exports to a separate user-selected destination.
+- Use temporary output files and finalize only after validation.
+- Prevent accidental overwrite; require explicit confirmation.
+- Recover or clean abandoned temporary files safely.
+- Persist job state sufficiently to report interrupted work.
+- Avoid loading entire long recordings into memory.
+- Use streaming/buffered processing.
+- Validate inputs and handle malformed media safely.
+- Logs must avoid exposing private file contents.
+
+============================================================
+8. TESTING AND QUALITY GATES
+============================================================
+
+Required tests include:
+- Silence detection threshold and duration cases.
+- False-positive pauses inside songs.
+- Fade and transition candidate detection.
+- Marker ordering and overlapping segment validation.
+- MP3 frame-aware split behavior.
+- Stream-copy and re-encode paths.
+- Metadata read/write behavior.
+- URI permission loss and storage failures.
+- Large-file and low-memory processing.
+- Cancellation, interruption, retry, and recovery.
+- Export verification and overwrite protection.
+- UI state and accessibility checks.
+
+A feature is complete only when implemented, tested, and
+integrated. Do not label placeholder or unverified behavior as
+complete.
+
+============================================================
+9. GITHUB WORKFLOW REQUIREMENTS
+============================================================
+
+unpack.yml:
+- Accept manually uploaded project/update ZIP archives.
+- Validate archive entries before extraction.
+- Reject absolute paths, traversal paths, and unsafe entries.
+- Support full-project archives and additive update archives.
+- Strip a wrapper directory only when it contains a recognized
+  project marker and the archive structure is unambiguous.
+- Never delete existing repository files during additive updates.
+- Do not modify .github workflow files through the unpack step.
+- Use concurrency protection and least-privilege permissions.
+- Produce a clear summary of extracted, skipped, and rejected
+  files.
+
+Build workflow:
+- Validate project structure and Gradle configuration.
+- Set up the required JDK and Android SDK.
+- Run lint and tests.
+- Assemble debug APK; release signing is a separate secured step.
+- Upload APK and relevant build outputs as artifacts.
+- Do not commit or push generated outputs automatically.
+
+ci.yml:
+- Support workflow_dispatch.
+- Run validation, lint, unit tests, and Android build checks.
+- Capture useful logs even when a step fails.
+- Generate a human-readable CI report containing commit/ref,
+  workflow run details, environment versions, executed checks,
+  pass/fail status, and concise error excerpts.
+- Upload the report and relevant logs as downloadable artifacts
+  using an artifact action.
+- Avoid printing secrets or sensitive environment values.
+- Ensure artifact upload is attempted on failure using an
+  always/appropriate failure-safe condition.
+
+GitHub safety:
+- Do not upload or push project files until the user explicitly
+  gives permission.
+- Workflow YAML should be validated before delivery.
+- Use pinned or maintained action versions and least privilege.
+- Keep secrets out of source code and logs.
+
+============================================================
+10. TXT BACKUP AND CONTEXT HANDOFF
+============================================================
+
+Maintain cumulative lightweight TXT entry backups.
+Each update must preserve prior decisions and add new entries.
+Use clear versioning and an update history.
+
+Initial entry set:
+- PROJECT_MASTER_SPEC.txt
+- ARCHITECTURE_SPEC.txt
+- FEATURE_REGISTRY.txt
+- AUDIO_ENGINE_SPEC.txt
+- ANDROID_COMPATIBILITY.txt
+- GITHUB_WORKFLOW_SPEC.txt
+- BUILD_AND_CI_SPEC.txt
+- DEVELOPMENT_LOG.txt
+
+For every update:
+- Include all prior entries plus new/updated entries in the
+  cumulative backup.
+- Record decisions, paths, implementation status, tests, known
+  issues, and next steps.
+- Distinguish planned, implemented, tested, and completed.
+- Keep reports concise and focus on files and deliverables.
+
+============================================================
+11. PHASE PLAN
+============================================================
+
+Phase 01 — Master specification and architecture baseline.
+Phase 02 — Repository structure and GitHub workflows.
+Phase 03 — Audio core and media inspection.
+Phase 04 — Detection algorithms.
+Phase 05 — Waveform editor.
+Phase 06 — Batch split and export.
+Phase 07 — Metadata and project management.
+Phase 08 — Advanced tools and presets.
+Phase 09 — Testing, performance, and compatibility.
+Phase 10 — Release preparation and documentation.
+
+============================================================
+12. OPEN TECHNICAL VALIDATION ITEMS
+============================================================
+
+Before selecting or integrating a concrete native audio
+processing library, validate:
+- License compatibility for the intended distribution.
+- Android ABI and API 29+ support.
+- MP3 stream-copy/smart-cut capabilities and limitations.
+- Supported input/output containers and codecs.
+- Build reproducibility and maintenance status.
+- Security and vulnerability history.
+
+Do not assume all formats can be split or re-encoded by every
+Android device. Select a deterministic bundled processing
+strategy where needed, subject to license and size review.
+
+END OF PHASE 01 MASTER SPECIFICATION

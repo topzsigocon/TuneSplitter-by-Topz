@@ -1,0 +1,33 @@
+TUNESPLITTER BY TOPZ
+GITHUB WORKFLOW SPECIFICATION
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+RULE: No upload or push by the AI team without explicit authorization.
+
+unpack.yml
+- Trigger: a ZIP uploaded manually by the user (location: OPEN).
+- Reject absolute paths, traversal, symlinks, and .github or .git entries.
+- PROPOSED limits: 5,000 entries, 500 MB unpacked.
+- Strip one wrapper folder only if it holds a recognized project marker
+  (PROPOSED: settings.gradle.kts).
+- Additive updates may replace same-path files; they never delete others.
+- Permission: contents write only. Use a concurrency group.
+- Summarize extracted, skipped and rejected files.
+- Remove the ZIP only after successful validation and extraction.
+
+Note: unpack.yml must commit the extracted files to be useful. PROPOSED:
+the user's manual ZIP upload authorizes that one commit. Needs approval.
+
+Manual steps: the user adds .github/workflows files directly, because unpack
+cannot write them; the user enables Actions write permission if required.
+
+UPDATE v0.2 (2026-12-24) - supersedes the open and proposed unpack items above
+APPROVED by the user: uploading update.zip to the repository root makes
+GitHub unpack it, commit automatically, and then build.
+- Workflows: .github/workflows/{unpack,build,ci}.yml
+- Script: .github/scripts/unpack.py (inside .github so ZIPs cannot change it)
+- Unsafe entries reject the whole archive; .github and .git are skipped.
+- unpack.yml calls build.yml directly, because a commit made with
+  GITHUB_TOKEN does not trigger push workflows.
+- A rejected ZIP stays in the repository; nothing is committed.

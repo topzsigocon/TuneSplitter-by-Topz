@@ -1,0 +1,19 @@
+TUNESPLITTER BY TOPZ
+ANDROID COMPATIBILITY
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+minSdk 29. compileSdk and targetSdk: current stable, verified and pinned
+in Phase 02.
+
+- Storage: SAF only; persist URI permissions; detect lost access. No broad
+  storage permission.
+- Long jobs: foreground service with a declared type. Use mediaProcessing on
+  Android 15+, where it is time-limited (6 hours per 24 hours); choose and
+  validate the type for older versions. Jobs checkpoint per track.
+- Notifications: runtime permission on Android 13+; handle refusal.
+- Audio: request focus; pause on focus loss or headphone removal.
+- Lifecycle: survive rotation and process death.
+- Codecs: query device capability and report unsupported cases.
+- Native code (if used): check ABIs and 16 KB page-size support.
+- Test at least API 29 and the target API.

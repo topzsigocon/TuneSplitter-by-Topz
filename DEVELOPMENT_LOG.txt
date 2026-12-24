@@ -1,0 +1,27 @@
+TUNESPLITTER BY TOPZ
+DEVELOPMENT LOG
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+2026-12-24 | v0.1 | Cumulative backup created
+Inputs: PROJECT_MASTER_SPEC.txt, MASTER_DEVELOPMENT_PROMPT.txt (unchanged)
+Added: the seven other TXT entries (paths: repository root, PROPOSED)
+Recorded decision: English is the only default app and documentation language.
+Implemented: none. Tested: none (no code). Pushed to GitHub: nothing.
+
+OPEN ITEMS
+1. Audio library (Option A or B).
+2. Distribution (Play Store, GitHub APK, both) and project license.
+3. Performance targets and detection defaults.
+4. Unpack ZIP location and commit authorization.
+
+NEXT: resolve item 4, then Phase 02 (repository skeleton and workflows).
+
+2026-12-24 | v0.2 | Phase 02
+Decision: automatic unpack, commit and build approved by the user.
+Added: settings.gradle.kts, build.gradle.kts, gradle.properties, .gitignore,
+app/, core/model/, and the four files under .github/.
+core:common is deferred until it has code.
+Verification: unpack script tests PASS, actionlint PASS (local). Android build and tests: NOT RUN.
+Pushed to GitHub by the AI team: nothing.
+NEXT: user uploads; check the first Actions run; then Phase 03.

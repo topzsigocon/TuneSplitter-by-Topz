@@ -1,0 +1,34 @@
+TUNESPLITTER BY TOPZ
+ARCHITECTURE SPECIFICATION
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+1. STYLE
+Kotlin, Jetpack Compose, Clean Architecture with MVVM, Gradle Kotlin DSL,
+Hilt, Room, DataStore, Storage Access Framework, Media3 for playback.
+
+2. MODULES (created only when they have real code)
+Phase 02: app, core:model, core:common
+Phase 03: core:audio, core:storage
+Phase 04: feature:import, feature:analysis
+Phase 05: feature:editor, feature:tracks
+Phase 06: feature:export
+Phase 07: core:database, feature:metadata, feature:projects
+Phase 08: feature:settings
+core:testing and feature:home are added when first needed.
+
+3. DEPENDENCY RULES
+app -> feature:* -> core:*. Features do not depend on each other.
+core:model is pure Kotlin. UI never calls codec APIs directly.
+
+4. DATA FLOW
+ViewModel exposes immutable StateFlow; UI sends events. Long jobs run in a
+foreground service; their state is persisted so the UI can reattach.
+Until Room arrives in Phase 07, Phase 06 job state uses a small local file.
+
+5. CORE MODELS
+AudioSource (URI, format, duration, sample rate, channels)
+Marker (position in microseconds, origin: DETECTED | USER, confirmed)
+Segment (start, end, name, selected)
+Project (source reference, markers, settings)
+ExportJob (segments, settings, state, progress, error)

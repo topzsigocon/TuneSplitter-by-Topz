@@ -1,0 +1,39 @@
+TUNESPLITTER BY TOPZ
+AUDIO ENGINE SPECIFICATION
+Version: 0.1 | Date: 2026-12-24 | Status: PLANNED (nothing implemented or tested)
+Governed by: MASTER_DEVELOPMENT_PROMPT.txt v1.0
+
+1. PIPELINE
+Probe -> streaming decode -> analysis frames -> candidates -> user review ->
+segment export -> verification -> finalize.
+
+2. ANALYSIS (PROPOSED starting values, to be tuned with tests)
+Windowed RMS and peak on decoded PCM, stored as a multi-level waveform cache.
+Silence threshold -40 dBFS; minimum silence 1.5 s; minimum track 30 s.
+Fade: sustained level slope. Transition: change in level and spectrum.
+Every candidate carries a type and confidence. User markers always win.
+DJ mixes, live albums and crossfades: manual marking is the fallback.
+
+3. EXPORT (per-format validation required)
+MP3: frame copy. Cuts fall on frame boundaries (about 26 ms at 44.1 or
+     48 kHz). Bit reservoir and encoder delay/padding must be tested.
+AAC/M4A: access-unit copy; priming samples must be handled.
+WAV (PCM): sample-accurate copy with a new header.
+FLAC: decode and re-encode losslessly for exact cuts.
+OGG: page/packet-aware copy (Vorbis, Opus) to be validated.
+Re-encoding is always disclosed. Format never changes silently.
+
+4. PLATFORM LIMITS
+No built-in Android MP3 encoder; no general Vorbis encoder.
+MediaMuxer does not write every target container.
+
+5. LIBRARY DECISION: OPEN
+Option A (PROPOSED): Media3/MediaCodec plus small native libraries.
+Option B: own FFmpeg build (wider coverage, larger size, license duties).
+FFmpegKit is retired and is not planned.
+Decide before Phase 03 using license, ABI, API 29, maintenance, security,
+reproducibility, size and performance checks.
+
+6. PROPOSED TARGETS (need approval)
+3-hour source on a 4 GB RAM phone; engine memory under 200 MB;
+analysis under 5 minutes; no full-file loading.

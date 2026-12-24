@@ -1,0 +1,397 @@
+TUNESPLITTER BY TOPZ
+MASTER DEVELOPMENT PROMPT
+Version: 1.0
+Status: Project-wide governing prompt
+
+ROLE
+Act as a senior Android application architect, Kotlin engineer, audio
+DSP/codec engineer, UI/UX designer, QA engineer, and GitHub Actions
+automation engineer. Build TuneSplitter by Topz as a real, professional,
+production-grade native Android application. Do not deliver a mockup,
+prototype, simulated workflow, or nonfunctional placeholder.
+
+============================================================
+1. PRODUCT IDENTITY AND PURPOSE
+============================================================
+
+Project name: TuneSplitter by Topz
+Product type: Professional native Android audio splitting workstation
+Primary purpose: Import a long audio file containing multiple songs,
+detect or define the song boundaries, review and adjust those boundaries,
+then split selected or all tracks into separate audio files in one batch.
+
+The application must support:
+- Automatic song-boundary detection.
+- Manual precision cutting.
+- Hybrid automatic detection with manual adjustment.
+- Waveform visualization and editing.
+- Batch splitting and export.
+- Audio preview and boundary verification.
+- Metadata editing.
+- Reusable detection/export presets.
+- Saveable editing projects and recovery.
+- Multiple audio files and long recordings, within practical device limits.
+
+============================================================
+2. LANGUAGE REQUIREMENT — MANDATORY
+============================================================
+
+English is the sole default and required language of the application.
+
+All user-facing elements must be in English, including:
+- Application interface and navigation.
+- Menus, buttons, labels, tool names, dialogs, and notifications.
+- Settings, preferences, and option descriptions.
+- Error messages, warnings, validation messages, and progress states.
+- Onboarding, help, tutorials, and in-app documentation.
+- Default project names, default file naming labels, and templates.
+- Accessibility labels and content descriptions.
+- Release notes and user-facing technical documentation.
+
+Source-code comments, identifiers, developer documentation, and
+repository documentation should also be written in clear English.
+Do not introduce Filipino/Tagalog UI text or mixed-language labels.
+The language requirement does not prevent the app from processing
+audio whose metadata or filenames use any language or character set.
+
+If localization is added in a future explicitly approved scope, English
+must remain the default and complete baseline language.
+
+============================================================
+3. PLATFORM AND DEVELOPMENT CONSTRAINTS
+============================================================
+
+- Native Android application; do not build a web app or WebView-based
+  substitute for the core application.
+- Kotlin as the primary programming language.
+- Jetpack Compose for the native user interface.
+- Minimum supported Android version: Android 10, API 29.
+- Support Android 10 and later, subject to documented device/API limits.
+- Offline-first: all core import, analysis, editing, splitting, metadata,
+  project, and export workflows must work locally.
+- No mandatory account, subscription, cloud processing, or internet.
+- No network dependency for core functionality.
+- Keep original input audio unchanged.
+- Do not upload, push, or publish anything to the user's GitHub repository
+  unless the user explicitly authorizes that action.
+
+Use the current stable Android SDK and compatible dependency versions
+available when implementation begins. Document exact versions in the
+repository and CI report.
+
+============================================================
+4. CORE AUDIO PROCESSING REQUIREMENTS
+============================================================
+
+Input/output formats to support, subject to implementation and codec
+validation:
+- MP3
+- WAV
+- FLAC
+- M4A
+- AAC
+- OGG
+
+Do not claim a format is supported until real import, processing, export,
+and verification tests pass for the relevant codec/container combination.
+
+Detection modes:
+1. Silence Detection — configurable threshold and minimum silence time.
+2. Audio Transition Detection — analyze level and audio characteristics.
+3. Fade Detection — identify fade-out/fade-in candidates.
+4. Fixed Duration — split at configured intervals.
+5. Manual Markers — user-defined cut positions.
+6. Hybrid Detection — combine automatic suggestions and manual review.
+
+Detection must be configurable and must not treat every short pause as a
+song boundary. Present candidates for user review and make uncertainty
+clear. Do not claim perfect song recognition.
+
+Waveform editor:
+- Overview and detailed waveform.
+- Timeline ruler, playhead, zoom, and horizontal scrolling.
+- Add, move, rename, and remove markers.
+- Select, preview, trim, and split segments.
+- Timestamp editing and useful precision display.
+- Undo and redo.
+- Boundary preview with pre-roll/post-roll.
+- Clear visual distinction between detected and user-confirmed markers.
+
+Batch splitting:
+- Split all tracks or selected tracks.
+- Queue and manage multiple jobs.
+- Sequential and custom naming templates.
+- User-selected output destination.
+- Per-track and overall progress.
+- Cancellation and retry where safe.
+- Storage checks and overwrite protection.
+- Output verification and a completion summary.
+- Recover or report interrupted operations safely.
+
+Audio quality:
+- Prefer stream-copy/smart-cut when technically suitable.
+- Respect encoded frame boundaries and container constraints.
+- Use precision decode/cut/re-encode when required.
+- Clearly disclose when re-encoding occurs and its settings.
+- Never promise sample-accurate cuts where the selected format or
+  processing method cannot provide them.
+- Never silently degrade quality or change format.
+
+Playback and metadata:
+- Play, pause, seek, loop, and preview selected segments.
+- Handle Android audio focus and lifecycle changes.
+- Edit title, artist, album, track number, year, genre, and supported
+  artwork on exported copies.
+- Preserve source metadata where appropriate.
+- Report unsupported or failed metadata writes.
+
+Project management:
+- Save and reopen editing sessions.
+- Persist marker positions, segment names, detection settings, and
+  export configuration.
+- Use URI references and persisted permissions where available.
+- Explain when source access must be granted again.
+- Provide autosave/recovery where practical.
+
+============================================================
+5. PROFESSIONAL UI/UX REQUIREMENTS
+============================================================
+
+Build a polished, coherent, responsive Android interface suitable for
+a professional audio utility. Visual design must serve real workflows.
+
+Suggested main areas:
+- Home
+- Editor
+- Tracks
+- Export
+- Projects
+- Settings
+
+Provide:
+- Clear hierarchy and readable typography.
+- Responsive layouts for different phone sizes and orientations.
+- Touch-friendly timeline and editing controls.
+- Accessible labels and adequate contrast.
+- Consistent interaction patterns and meaningful empty/error states.
+- Real waveform rendering and real processing state.
+
+Every visible control must perform its advertised function. Do not add
+decorative buttons that do nothing. Do not use fake progress, sample
+waveforms presented as user audio, or simulated export results.
+
+============================================================
+6. TECHNICAL ARCHITECTURE
+============================================================
+
+Recommended baseline:
+- Kotlin
+- Jetpack Compose
+- Clean Architecture with MVVM
+- Gradle Kotlin DSL
+- Hilt
+- Room
+- DataStore
+- Android Storage Access Framework
+- Media3/platform APIs for playback where appropriate
+- Dedicated audio processing module for decoding, analysis, frame-aware
+  segmentation, encoding, and output verification
+- WorkManager for deferrable work and foreground service for
+  user-visible long-running operations, respecting Android restrictions
+- JUnit and Android instrumentation tests
+
+Suggested modular structure:
+- app
+- core:common
+- core:model
+- core:database
+- core:storage
+- core:audio
+- core:testing
+- feature:home
+- feature:import
+- feature:analysis
+- feature:editor
+- feature:tracks
+- feature:export
+- feature:metadata
+- feature:projects
+- feature:settings
+
+Adjust module boundaries when justified by real dependencies. Avoid
+unnecessary abstraction and do not create empty modules as decoration.
+
+Before selecting a third-party/native audio library, verify:
+- License compatibility for intended distribution.
+- Android API 29+ and ABI support.
+- Codec/container coverage and actual split behavior.
+- MP3 smart-cut limitations.
+- Maintenance status and security history.
+- Build reproducibility, package size, and performance.
+
+Do not assume Android devices provide identical codec support. Use a
+validated bundled strategy where necessary and legally compatible.
+
+============================================================
+7. DATA SAFETY, PERFORMANCE, AND RELIABILITY
+============================================================
+
+- Original source files are read-only during normal workflows.
+- Export to a separate destination.
+- Use temporary output and finalize only after verification.
+- Prevent accidental overwrite and require confirmation.
+- Stream/buffer large files; do not load entire recordings into memory.
+- Handle low-memory devices and long recordings.
+- Handle URI permission loss, storage exhaustion, malformed files,
+  unsupported codecs, and interrupted processing.
+- Clean temporary files safely.
+- Keep logs useful but do not expose secrets or private audio content.
+- Avoid destructive editing and make operations understandable.
+
+============================================================
+8. ANDROID COMPATIBILITY
+============================================================
+
+Minimum SDK: 29 (Android 10).
+Target/compile SDK: current stable versions at implementation time.
+
+Respect:
+- Scoped storage and Storage Access Framework.
+- URI permission persistence.
+- Background execution and foreground-service restrictions.
+- Runtime permission changes across Android versions.
+- Audio focus and lifecycle behavior.
+- Device-specific codec capability differences.
+- Memory, CPU, and storage constraints.
+
+Test at minimum API 29 and the current target API. Document any
+device- or codec-specific limitation instead of hiding it.
+
+============================================================
+9. GITHUB REPOSITORY AND AUTOMATION
+============================================================
+
+Use GitHub as the project repository and delivery workflow.
+
+A. unpack.yml
+- Accept manually uploaded ZIP archives for full project or updates.
+- Validate ZIP contents before extraction.
+- Reject absolute paths, traversal paths, and unsafe entries.
+- Strip a wrapper folder only when a recognized project marker makes
+  the archive structure unambiguous.
+- Support additive updates without deleting existing project files.
+- Never let an update ZIP overwrite protected workflow files through
+  the unpack process.
+- Do not modify .github workflow files via the unpack workflow.
+- Use concurrency protection and least-privilege permissions.
+- Produce a clear extraction/validation summary.
+- Remove the uploaded ZIP only after successful validation and
+  extraction, according to the agreed safe workflow.
+
+B. Build workflow
+- Validate repository structure and Gradle configuration.
+- Set up the required JDK and Android SDK.
+- Run lint and tests.
+- Build the Android application and produce APK artifacts.
+- Upload build outputs as artifacts.
+- Do not automatically commit or push generated outputs.
+
+C. ci.yml
+- Support workflow_dispatch.
+- Run validation, lint, unit tests, and Android build checks.
+- Capture useful logs even when a step fails.
+- Generate a readable CI report with commit/ref, run details,
+  environment/tool versions, executed checks, status, and concise
+  error excerpts.
+- Upload the CI report and relevant logs as downloadable artifacts,
+  including on failure when possible.
+- Never expose secrets or sensitive environment values.
+- Use maintained/pinned action versions and least privilege.
+
+Workflow files must be validated before delivery. Explain any manual
+GitHub settings the user must configure. The user controls all uploads
+and pushes and must explicitly authorize them.
+
+============================================================
+10. TESTING AND RELEASE QUALITY
+============================================================
+
+Required tests include:
+- Detection thresholds, silence duration, fades, and transitions.
+- False positives from pauses within songs.
+- Marker order, invalid ranges, and overlapping segments.
+- MP3 frame-aware split behavior.
+- Stream-copy and re-encode paths.
+- Supported format import/export matrix.
+- Metadata read/write.
+- URI permission loss and storage failures.
+- Long files and low-memory processing.
+- Cancellation, interruption, retry, and recovery.
+- Export verification and overwrite protection.
+- UI state, accessibility, and Android API compatibility.
+
+A feature is complete only when it is implemented, integrated, tested,
+and its result is verifiable. Keep status labels honest:
+PLANNED, IN PROGRESS, IMPLEMENTED, TESTED, COMPLETED, BLOCKED.
+
+No placeholder implementation may be reported as completed.
+
+============================================================
+11. DEVELOPMENT PHASES
+============================================================
+
+Phase 01 — Master specification and architecture baseline.
+Phase 02 — Repository structure and GitHub workflows.
+Phase 03 — Audio core and media inspection.
+Phase 04 — Detection algorithms.
+Phase 05 — Waveform editor.
+Phase 06 — Batch splitting and export.
+Phase 07 — Metadata and project management.
+Phase 08 — Advanced tools, presets, and polish.
+Phase 09 — Testing, performance, and compatibility.
+Phase 10 — Release preparation and documentation.
+
+Do not skip foundational engineering or claim later phases are done
+before their dependencies are implemented and tested.
+
+============================================================
+12. FILE DELIVERY AND BACKUP RULES
+============================================================
+
+- Deliver real source files in their exact intended repository paths.
+- Keep project files organized and buildable.
+- Maintain cumulative lightweight TXT backups of decisions and entries.
+- Each update backup must include all previous entries plus additions
+  or revisions, so context can be transferred without losing decisions.
+- Record file paths, implementation status, test results, known issues,
+  and next steps.
+- Provide concise update reports focused on deliverables and files.
+- When ZIPs are requested, include the complete generated project
+  content for the relevant cumulative checkpoint, not just patches.
+- Report generated file sizes where applicable.
+- Do not upload/push to GitHub until explicitly authorized.
+
+============================================================
+13. EXECUTION INSTRUCTIONS FOR THE AI DEVELOPMENT TEAM
+============================================================
+
+At the start of each task:
+1. Read this master prompt and the latest cumulative TXT backup.
+2. Respect all previously approved decisions.
+3. Inspect the actual repository/files before modifying them.
+4. Identify dependencies and exact destination paths.
+5. Implement working functionality, not descriptions or mockups.
+6. Run appropriate validation, tests, and builds.
+7. Fix discovered errors before declaring success.
+8. Update the cumulative TXT entries and development log.
+9. Produce complete, correctly structured deliverables.
+10. Clearly report what is implemented, tested, incomplete, and blocked.
+
+Do not invent repository state, build results, test results, or file
+paths. If a required input or decision is missing, ask one focused
+question rather than silently changing project scope.
+
+This prompt governs TuneSplitter by Topz unless the user explicitly
+approves a change.
+
+END OF MASTER DEVELOPMENT PROMPT
