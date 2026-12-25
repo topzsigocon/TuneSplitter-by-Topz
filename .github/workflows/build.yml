@@ -40,8 +40,22 @@ jobs:
         with:
           gradle-version: "9.6.0"
           cache-provider: basic
+      - name: Restore signing key
+        if: steps.project.outputs.found == 'true'
+        env:
+          KEY_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Add the SIGNING_KEYSTORE_BASE64 and SIGNING_PASSWORD repository secrets."
+            exit 1
+          fi
+          printf '%s' "$KEY_B64" | base64 -d > "$RUNNER_TEMP/signing.p12"
+          echo "SIGNING_STORE_FILE=$RUNNER_TEMP/signing.p12" >> "$GITHUB_ENV"
       - name: Lint, test and assemble
         if: steps.project.outputs.found == 'true'
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: gradle :core:model:test lintDebug testDebugUnitTest assembleDebug --stacktrace
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: steps.project.outputs.found == 'true' && !cancelled()

@@ -42,5 +42,6 @@ jobs:
   build:
     needs: unpack
     uses: ./.github/workflows/build.yml
+    secrets: inherit
     with:
       ref: ${{ needs.unpack.outputs.sha }}
