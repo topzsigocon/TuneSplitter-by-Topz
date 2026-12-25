@@ -1,6 +1,9 @@
 package com.topz.tunesplitter
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,8 +34,8 @@ import kotlin.math.roundToInt
 fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
     BackHandler(onBack = model::close)
     val view = LocalView.current
-    DisposableEffect(state.finished, state.failed) {
-        view.keepScreenOn = !state.finished && !state.failed
+    DisposableEffect(state.finished, state.failed, state.exporting) {
+        view.keepScreenOn = state.exporting || (!state.finished && !state.failed)
         onDispose { view.keepScreenOn = false }
     }
     val segments = if (state.finished && state.durationUs > 0) {
@@ -40,15 +43,17 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
     } else {
         emptyList()
     }
-    LazyColumn(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) model.export(tree)
+    }
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
+    // Stays in place while the list scrolls.
+    OutlinedButton(onClick = model::close) {
+        Text(stringResource(if ((state.finished || state.failed) && !state.exporting) R.string.back else R.string.cancel))
+    }
+    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = model::close) {
-                    Text(stringResource(if (state.finished || state.failed) R.string.back else R.string.cancel))
-                }
                 Text(state.name, style = MaterialTheme.typography.titleLarge)
                 when {
                     state.failed -> Text(stringResource(R.string.analysis_failed), color = MaterialTheme.colorScheme.error)
@@ -56,7 +61,7 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
                         Text(stringResource(R.string.analyzing, (state.progress * 100).toInt()))
                         LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
                     }
-                    else -> Settings(model, state)
+                    else -> if (!state.exporting) Settings(model, state)
                 }
                 if (state.finished) {
                     val summary = if (state.boundaries.isEmpty()) {
@@ -65,6 +70,10 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
                         stringResource(R.string.proposed, segments.size)
                     }
                     Text(summary, style = MaterialTheme.typography.titleMedium)
+                    Export(state) { folderPicker.launch(null) }
+                    if (state.playbackFailed) {
+                        Text(stringResource(R.string.playback_failed), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         }
@@ -75,8 +84,40 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
                 state.boundaries.getOrNull(index)?.let {
                     Text(stringResource(R.string.silence_after, seconds(it.silenceUs)), style = MaterialTheme.typography.bodySmall)
                 }
+                OutlinedButton(
+                    enabled = !state.exporting,
+                    onClick = {
+                        if (state.playing == index) model.stopPlayback()
+                        else model.play(index, segment.startUs, segment.endUs)
+                    },
+                ) {
+                    Text(stringResource(if (state.playing == index) R.string.stop else R.string.play))
+                }
             }
         }
+    }
+    }
+}
+
+@Composable
+private fun Export(state: AnalysisState, onSave: () -> Unit) {
+    if (!state.isMp3) {
+        Text(stringResource(R.string.mp3_only))
+        return
+    }
+    Button(onClick = onSave, enabled = !state.exporting, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.save_tracks))
+    }
+    val total = state.boundaries.size + 1
+    if (state.exporting) Text(stringResource(R.string.saving, state.exported, total))
+    when (state.exportResult) {
+        ExportResult.SAVED -> Text(stringResource(R.string.saved, total))
+        ExportResult.CANCELLED -> Text(stringResource(R.string.save_cancelled, state.exported))
+        ExportResult.FAILED -> Text(
+            stringResource(R.string.save_failed, state.exported),
+            color = MaterialTheme.colorScheme.error,
+        )
+        null -> Unit
     }
 }
 

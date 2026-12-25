@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.topz.tunesplitter.audio.LevelAnalyzer
+import com.topz.tunesplitter.audio.Mp3Exporter
 import com.topz.tunesplitter.model.Boundary
 import com.topz.tunesplitter.model.DetectionSettings
 import com.topz.tunesplitter.model.WINDOW_US
@@ -19,8 +20,17 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+enum class ExportResult { SAVED, CANCELLED, FAILED }
+
 data class AnalysisState(
+    val uri: Uri,
     val name: String,
+    val isMp3: Boolean,
+    val playing: Int? = null,
+    val playbackFailed: Boolean = false,
+    val exporting: Boolean = false,
+    val exported: Int = 0,
+    val exportResult: ExportResult? = null,
     val progress: Float = 0f,
     val finished: Boolean = false,
     val failed: Boolean = false,
@@ -32,16 +42,73 @@ data class AnalysisState(
 class AnalysisViewModel(application: Application) : AndroidViewModel(application) {
     private val analyzer = LevelAnalyzer(application)
     private var job: Job? = null
+    private var exportJob: Job? = null
+    private val exporter = Mp3Exporter(application)
+    private var player: PreviewPlayer? = null
     private var levels = FloatArray(0)
 
     var state by mutableStateOf<AnalysisState?>(null)
         private set
 
-    fun start(uri: Uri, name: String, durationUs: Long?) {
+    fun play(index: Int, startUs: Long, endUs: Long) {
+        val current = state ?: return
+        val preview = player ?: PreviewPlayer(
+            getApplication(),
+            onStopped = { state = state?.copy(playing = null) },
+            onError = { state = state?.copy(playing = null, playbackFailed = true) },
+        ).also { player = it }
+        preview.play(current.uri, startUs, endUs)
+        state = state?.copy(playing = index, playbackFailed = false)
+    }
+
+    fun stopPlayback() {
+        player?.stop()
+        state = state?.copy(playing = null)
+    }
+
+    fun export(tree: Uri) {
+        val current = state ?: return
+        if (!current.finished || !current.isMp3 || current.exporting) return
+        stopPlayback()
+        val cuts = current.boundaries.map { it.positionUs }
+        val folder = current.name.substringBeforeLast('.')
+            .replace(Regex("[\\\\/:*?\"<>|]"), "_").take(60).trim() + " - split"
+        state = state?.copy(exporting = true, exported = 0, exportResult = null)
+        exportJob = viewModelScope.launch {
+            var result = ExportResult.FAILED
+            try {
+                withContext(Dispatchers.IO) {
+                    exporter.export(current.uri, tree, folder, cuts, { !isActive }) { count ->
+                        ensureActive()
+                        state = state?.copy(exported = count)
+                    }
+                }
+                result = ExportResult.SAVED
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                result = ExportResult.CANCELLED
+                throw e
+            } catch (e: Exception) {
+                result = ExportResult.FAILED
+            } finally {
+                state = state?.copy(exporting = false, exportResult = result)
+            }
+        }
+    }
+
+    fun cancelExport() {
+        exportJob?.cancel()
+    }
+
+    override fun onCleared() {
+        player?.release()
+        player = null
+    }
+
+    fun start(uri: Uri, name: String, isMp3: Boolean) {
         job?.cancel()
         levels = FloatArray(0)
         val settings = state?.settings ?: DetectionSettings()
-        state = AnalysisState(name, settings = settings)
+        state = AnalysisState(uri, name, isMp3, settings = settings)
         job = viewModelScope.launch {
             try {
                 val result = withContext(Dispatchers.Default) {
@@ -56,7 +123,8 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
                     }
                 }
                 levels = result
-                val length = durationUs?.takeIf { it > 0 } ?: (result.size * WINDOW_US)
+                // The decoded length is more reliable than tag or bitrate estimates.
+                val length = result.size * WINDOW_US
                 state = state?.copy(finished = true, durationUs = length)
                 state?.let { apply(it.settings) }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -75,10 +143,17 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
         } else {
             emptyList()
         }
-        state = current.copy(settings = settings, boundaries = boundaries)
+        if (current.exporting) return
+        player?.stop()
+        state = current.copy(settings = settings, boundaries = boundaries, playing = null, exportResult = null)
     }
 
     fun close() {
+        if (state?.exporting == true) {
+            cancelExport()
+            return
+        }
+        player?.stop()
         job?.cancel()
         levels = FloatArray(0)
         state = null

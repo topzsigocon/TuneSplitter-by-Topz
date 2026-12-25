@@ -20,12 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.topz.tunesplitter.model.AudioContainer
 import com.topz.tunesplitter.model.ImportError
 import com.topz.tunesplitter.model.formatDuration
 import com.topz.tunesplitter.model.formatSize
 
 @Composable
-fun ImportScreen(model: ImportViewModel, onAnalyze: (Uri, String, Long?) -> Unit) {
+fun ImportScreen(model: ImportViewModel, onAnalyze: (Uri, String, Boolean) -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
         model.add(it)
     }
@@ -50,7 +51,7 @@ fun ImportScreen(model: ImportViewModel, onAnalyze: (Uri, String, Long?) -> Unit
 }
 
 @Composable
-private fun AudioCard(item: ImportItem, onAnalyze: (Uri, String, Long?) -> Unit, onRemove: () -> Unit) {
+private fun AudioCard(item: ImportItem, onAnalyze: (Uri, String, Boolean) -> Unit, onRemove: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             val result = item.inspection
@@ -72,7 +73,7 @@ private fun AudioCard(item: ImportItem, onAnalyze: (Uri, String, Long?) -> Unit,
                 }
                 val info = result.info
                 if (info != null && info.decoderAvailable) {
-                    Button(onClick = { onAnalyze(item.uri, result.name ?: unknown, info.durationUs) }) {
+                    Button(onClick = { onAnalyze(item.uri, result.name ?: unknown, info.container == AudioContainer.MP3) }) {
                         Text(stringResource(R.string.find_boundaries))
                     }
                 }

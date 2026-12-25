@@ -46,3 +46,8 @@ UPDATE v0.4: silence detection implemented (50 ms RMS windows; cut at the
 middle of a silence; defaults -40 dB, 1.5 s, 30 s). Settings re-run without
 decoding again. Not yet: transition, fade, fixed-duration, hybrid editing,
 multi-level waveform cache.
+
+UPDATE v0.5: MP3 stream-copy split implemented (own frame parser, no
+re-encoding; cuts on frame boundaries; new Info/Xing frame per track).
+Source tags and artwork are not copied yet. Bit-reservoir data at a cut may
+be lost; cuts lie in silence. Preview uses Media3 with MP3 index seeking.

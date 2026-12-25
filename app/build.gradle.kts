@@ -12,8 +12,8 @@ android {
         applicationId = "com.topz.tunesplitter"
         minSdk = 29
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
     }
     signingConfigs {
         val store = System.getenv("SIGNING_STORE_FILE")
@@ -41,4 +41,6 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.annotation:annotation-experimental:1.5.1")
 }

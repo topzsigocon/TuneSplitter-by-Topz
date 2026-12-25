@@ -39,3 +39,7 @@ device.
 
 UPDATE v0.4: F03/F04 confirmed on device for one MP3 (other formats not
 reported). F05 IMPLEMENTED, not device tested. F06-F09 remain PLANNED.
+
+UPDATE v0.5: F05 confirmed on device (13 tracks proposed). Partial and not
+device tested: playback (play/stop per track), F15 MP3 only, F14 progress
+and cancel only, F18 frame-count verification.

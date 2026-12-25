@@ -2,7 +2,7 @@
     <string name="app_name">TuneSplitter</string>
     <string name="title">TuneSplitter by Topz</string>
     <string name="import_audio">Import audio files</string>
-    <string name="empty_list">No files yet. Saving split files is not available yet.</string>
+    <string name="empty_list">No files yet. </string>
     <string name="reading">Reading file…</string>
     <string name="unknown">Unknown</string>
     <string name="size">Size: %1$s</string>
@@ -29,4 +29,13 @@
     <string name="track">Track %1$d (length %2$s)</string>
     <string name="range">%1$s – %2$s</string>
     <string name="silence_after">Silence at the end: %1$s s</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="playback_failed">This file could not be played.</string>
+    <string name="save_tracks">Save tracks to a folder</string>
+    <string name="mp3_only">Saving is available for MP3 files only for now.</string>
+    <string name="saving">Saving… %1$d of %2$d</string>
+    <string name="saved">Saved %1$d tracks in a new folder. The original was not changed.</string>
+    <string name="save_cancelled">Saving cancelled. Tracks saved: %1$d</string>
+    <string name="save_failed">Saving failed. Tracks saved: %1$d. Check free space and folder access.</string>
 </resources>

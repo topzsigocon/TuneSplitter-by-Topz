@@ -46,3 +46,11 @@ bar, app 0.3.0.
 Known limits: analysis has no foreground service (keep the app open); results
 are not saved; no playback preview yet.
 Android build for this version: NOT RUN by the AI team.
+
+2026-12-25 | v0.5 | Preview and MP3 split
+User report (screenshot): detection works on a long album MP3.
+Changed: play per track, save tracks to a new folder, fixed Back button,
+slider colors, app 0.4.0.
+Known limits: no foreground service; no tags on outputs; MP3 only.
+Local: 14 unit tests pass; splitter checked with ffmpeg on CBR, VBR and mono MP3.
+Android build and device tests for this version: NOT RUN by the AI team.
