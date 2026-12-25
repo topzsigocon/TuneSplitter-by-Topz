@@ -37,3 +37,7 @@ reproducibility, size and performance checks.
 6. PROPOSED TARGETS (need approval)
 3-hour source on a 4 GB RAM phone; engine memory under 200 MB;
 analysis under 5 minutes; no full-file loading.
+
+UPDATE v0.3: library decision is now Option A. Inspection identifies the
+container from file content, then reads the track with MediaExtractor and
+MediaMetadataRetriever and checks decoder availability.

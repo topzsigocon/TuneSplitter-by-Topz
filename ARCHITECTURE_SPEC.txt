@@ -32,3 +32,7 @@ Marker (position in microseconds, origin: DETECTED | USER, confirmed)
 Segment (start, end, name, selected)
 Project (source reference, markers, settings)
 ExportJob (segments, settings, state, progress, error)
+
+UPDATE v0.3: core:audio added. APPROVED: Option A (Media3/MediaCodec plus
+small native libraries only where needed). core:storage and feature:import
+are deferred; file queries live in core:audio and import UI in app for now.

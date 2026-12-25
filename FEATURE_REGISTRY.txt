@@ -32,3 +32,7 @@ F23 | Release signing, documentation, release notes | 10 | PLANNED
 
 UPDATE v0.2: F01 IMPLEMENTED (build not yet run); F02 IMPLEMENTED (not yet
 run on GitHub). Neither is TESTED or COMPLETED.
+
+UPDATE v0.3: F01 and F02 TESTED for the first build (user report: passed, app
+opens). ci.yml run not reported. F03 and F04 IMPLEMENTED, not yet tested on a
+device.

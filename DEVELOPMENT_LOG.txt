@@ -25,3 +25,10 @@ core:common is deferred until it has code.
 Verification: unpack script tests PASS, actionlint PASS (local). Android build and tests: NOT RUN.
 Pushed to GitHub by the AI team: nothing.
 NEXT: user uploads; check the first Actions run; then Phase 03.
+
+2026-12-24 | v0.3 | Phase 03
+User report: the v0.2 build passed on GitHub and the app opens.
+Decision: audio library Option A approved.
+Added: core/audio/, container detection and tests, import screen.
+Android build and device tests for v0.3: NOT RUN by the AI team.
+NEXT: user uploads update.zip and tests import; then Phase 04 detection.

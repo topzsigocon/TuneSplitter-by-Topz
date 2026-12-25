@@ -1,5 +1,19 @@
 <resources>
     <string name="app_name">TuneSplitter</string>
     <string name="title">TuneSplitter by Topz</string>
-    <string name="development_notice">Development build. Audio features are not available yet.</string>
+    <string name="import_audio">Import audio files</string>
+    <string name="empty_list">No files yet. Splitting is not available in this development build.</string>
+    <string name="reading">Reading file…</string>
+    <string name="unknown">Unknown</string>
+    <string name="size">Size: %1$s</string>
+    <string name="format">Format: %1$s (codec: %2$s)</string>
+    <string name="duration">Duration: %1$s</string>
+    <string name="bitrate">Bitrate: %1$s</string>
+    <string name="sample_rate">Sample rate: %1$s</string>
+    <string name="channels">Channels: %1$s</string>
+    <string name="no_decoder">This device has no decoder for this audio.</string>
+    <string name="error_unreadable">The file could not be read. It may be damaged, or access was lost. Remove it and import it again.</string>
+    <string name="error_unsupported">Unsupported file type. Use MP3, WAV, FLAC, M4A, AAC, or OGG.</string>
+    <string name="error_no_audio">No audio track was found in this file.</string>
+    <string name="remove">Remove</string>
 </resources>

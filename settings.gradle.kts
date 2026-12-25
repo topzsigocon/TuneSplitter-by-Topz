@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "TuneSplitter"
-include(":app", ":core:model")
+include(":app", ":core:audio", ":core:model")
