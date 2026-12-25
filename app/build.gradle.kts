@@ -12,8 +12,19 @@ android {
         applicationId = "com.topz.tunesplitter"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
+    }
+    signingConfigs {
+        val store = System.getenv("SIGNING_STORE_FILE")
+        if (store != null) {
+            getByName("debug") {
+                storeFile = file(store)
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "tunesplitter"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
+            }
+        }
     }
     buildFeatures { compose = true }
     compileOptions {

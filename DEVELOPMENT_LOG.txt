@@ -32,3 +32,9 @@ Decision: audio library Option A approved.
 Added: core/audio/, container detection and tests, import screen.
 Android build and device tests for v0.3: NOT RUN by the AI team.
 NEXT: user uploads update.zip and tests import; then Phase 04 detection.
+
+2026-12-24 | v0.3.1 | Signing and icon
+User report: v0.2 could not be installed over the previous APK; it was removed.
+Changed: fixed signing key support, dark blue and gold icon, app 0.2.1.
+Not run by the AI team: Android build, signed install. Device import test of
+Phase 03: not yet reported.
