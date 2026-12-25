@@ -41,3 +41,8 @@ analysis under 5 minutes; no full-file loading.
 UPDATE v0.3: library decision is now Option A. Inspection identifies the
 container from file content, then reads the track with MediaExtractor and
 MediaMetadataRetriever and checks decoder availability.
+
+UPDATE v0.4: silence detection implemented (50 ms RMS windows; cut at the
+middle of a silence; defaults -40 dB, 1.5 s, 30 s). Settings re-run without
+decoding again. Not yet: transition, fade, fixed-duration, hybrid editing,
+multi-level waveform cache.

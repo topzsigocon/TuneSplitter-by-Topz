@@ -38,3 +38,11 @@ User report: v0.2 could not be installed over the previous APK; it was removed.
 Changed: fixed signing key support, dark blue and gold icon, app 0.2.1.
 Not run by the AI team: Android build, signed install. Device import test of
 Phase 03: not yet reported.
+
+2026-12-25 | v0.4 | Phase 04, part 1
+User report (screenshot): signed build installed; MP3 import works.
+Changed: silence detection, dark blue and gold theme, removed duplicate title
+bar, app 0.3.0.
+Known limits: analysis has no foreground service (keep the app open); results
+are not saved; no playback preview yet.
+Android build for this version: NOT RUN by the AI team.

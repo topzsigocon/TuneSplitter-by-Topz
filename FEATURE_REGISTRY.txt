@@ -36,3 +36,6 @@ run on GitHub). Neither is TESTED or COMPLETED.
 UPDATE v0.3: F01 and F02 TESTED for the first build (user report: passed, app
 opens). ci.yml run not reported. F03 and F04 IMPLEMENTED, not yet tested on a
 device.
+
+UPDATE v0.4: F03/F04 confirmed on device for one MP3 (other formats not
+reported). F05 IMPLEMENTED, not device tested. F06-F09 remain PLANNED.

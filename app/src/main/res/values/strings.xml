@@ -2,7 +2,7 @@
     <string name="app_name">TuneSplitter</string>
     <string name="title">TuneSplitter by Topz</string>
     <string name="import_audio">Import audio files</string>
-    <string name="empty_list">No files yet. Splitting is not available in this development build.</string>
+    <string name="empty_list">No files yet. Saving split files is not available yet.</string>
     <string name="reading">Reading file…</string>
     <string name="unknown">Unknown</string>
     <string name="size">Size: %1$s</string>
@@ -16,4 +16,17 @@
     <string name="error_unsupported">Unsupported file type. Use MP3, WAV, FLAC, M4A, AAC, or OGG.</string>
     <string name="error_no_audio">No audio track was found in this file.</string>
     <string name="remove">Remove</string>
+    <string name="find_boundaries">Find song boundaries</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="analyzing">Analyzing… %1$d%%</string>
+    <string name="analysis_failed">The audio could not be analyzed. It may be damaged, or access was lost.</string>
+    <string name="threshold">Silence threshold: %1$d dB</string>
+    <string name="min_silence">Minimum silence: %1$s s</string>
+    <string name="min_track">Minimum track length: %1$d s</string>
+    <string name="proposed">Proposed tracks: %1$d</string>
+    <string name="no_boundaries">No boundaries found. Raise the threshold or lower the minimum silence or track length.</string>
+    <string name="track">Track %1$d (length %2$s)</string>
+    <string name="range">%1$s – %2$s</string>
+    <string name="silence_after">Silence at the end: %1$s s</string>
 </resources>

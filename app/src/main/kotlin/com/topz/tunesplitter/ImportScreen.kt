@@ -1,5 +1,6 @@
 package com.topz.tunesplitter
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,7 @@ import com.topz.tunesplitter.model.formatDuration
 import com.topz.tunesplitter.model.formatSize
 
 @Composable
-fun ImportScreen(model: ImportViewModel) {
+fun ImportScreen(model: ImportViewModel, onAnalyze: (Uri, String, Long?) -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
         model.add(it)
     }
@@ -42,14 +43,14 @@ fun ImportScreen(model: ImportViewModel) {
         if (model.items.isEmpty()) Text(stringResource(R.string.empty_list))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(model.items, key = { it.uri.toString() }) { item ->
-                AudioCard(item, onRemove = { model.remove(item.uri) })
+                AudioCard(item, onAnalyze, onRemove = { model.remove(item.uri) })
             }
         }
     }
 }
 
 @Composable
-private fun AudioCard(item: ImportItem, onRemove: () -> Unit) {
+private fun AudioCard(item: ImportItem, onAnalyze: (Uri, String, Long?) -> Unit, onRemove: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             val result = item.inspection
@@ -67,6 +68,12 @@ private fun AudioCard(item: ImportItem, onRemove: () -> Unit) {
                     Text(stringResource(R.string.channels, info.channels?.toString() ?: unknown))
                     if (!info.decoderAvailable) {
                         Text(stringResource(R.string.no_decoder), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                val info = result.info
+                if (info != null && info.decoderAvailable) {
+                    Button(onClick = { onAnalyze(item.uri, result.name ?: unknown, info.durationUs) }) {
+                        Text(stringResource(R.string.find_boundaries))
                     }
                 }
                 result.error?.let { error ->
