@@ -54,3 +54,8 @@ slider colors, app 0.4.0.
 Known limits: no foreground service; no tags on outputs; MP3 only.
 Local: 14 unit tests pass; splitter checked with ffmpeg on CBR, VBR and mono MP3.
 Android build and device tests for this version: NOT RUN by the AI team.
+
+2026-12-27 | v0.6 | Manual editing
+User report: Play works; automatic cuts were hard to get exact with sliders.
+Changed: move/add/merge cuts, seek and Cut here, undo/redo, edits kept while
+the app runs, app 0.5.0. Android build and device tests: NOT RUN by AI team.

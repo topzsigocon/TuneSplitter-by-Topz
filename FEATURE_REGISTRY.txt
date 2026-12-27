@@ -43,3 +43,7 @@ reported). F05 IMPLEMENTED, not device tested. F06-F09 remain PLANNED.
 UPDATE v0.5: F05 confirmed on device (13 tracks proposed). Partial and not
 device tested: playback (play/stop per track), F15 MP3 only, F14 progress
 and cancel only, F18 frame-count verification.
+
+UPDATE v0.6: playback confirmed on device (user report). F11 (move, add,
+merge, seek; no rename or typed timestamps yet) and F12 (undo, redo)
+IMPLEMENTED, not device tested. Saving split files not yet reported.

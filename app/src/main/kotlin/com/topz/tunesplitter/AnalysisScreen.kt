@@ -18,6 +18,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Card
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.topz.tunesplitter.model.Segment
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -48,9 +56,20 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
     }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
     // Stays in place while the list scrolls.
-    OutlinedButton(onClick = model::close) {
-        Text(stringResource(if ((state.finished || state.failed) && !state.exporting) R.string.back else R.string.cancel))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = model::close) {
+            Text(stringResource(if ((state.finished || state.failed) && !state.exporting) R.string.back else R.string.cancel))
+        }
+        if (state.finished) {
+            OutlinedButton(onClick = model::undo, enabled = state.canUndo && !state.exporting) {
+                Text(stringResource(R.string.undo))
+            }
+            OutlinedButton(onClick = model::redo, enabled = state.canRedo && !state.exporting) {
+                Text(stringResource(R.string.redo))
+            }
+        }
     }
+    var expanded by rememberSaveable(state.uri) { mutableIntStateOf(-1) }
     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -61,10 +80,17 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
                         Text(stringResource(R.string.analyzing, (state.progress * 100).toInt()))
                         LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
                     }
-                    else -> if (!state.exporting) Settings(model, state)
+                    else -> if (!state.exporting) {
+                        if (state.manual) {
+                            Text(stringResource(R.string.manual_active))
+                            OutlinedButton(onClick = model::resetCuts) { Text(stringResource(R.string.reset_cuts)) }
+                        } else {
+                            Settings(model, state)
+                        }
+                    }
                 }
                 if (state.finished) {
-                    val summary = if (state.boundaries.isEmpty()) {
+                    val summary = if (state.boundaries.isEmpty() && !state.manual) {
                         stringResource(R.string.no_boundaries)
                     } else {
                         stringResource(R.string.proposed, segments.size)
@@ -78,24 +104,101 @@ fun AnalysisScreen(model: AnalysisViewModel, state: AnalysisState) {
             }
         }
         itemsIndexed(segments) { index, segment ->
-            Column(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.track, index + 1, formatDuration(segment.endUs - segment.startUs)))
-                Text(stringResource(R.string.range, formatDuration(segment.startUs), formatDuration(segment.endUs)))
-                state.boundaries.getOrNull(index)?.let {
-                    Text(stringResource(R.string.silence_after, seconds(it.silenceUs)), style = MaterialTheme.typography.bodySmall)
-                }
-                OutlinedButton(
-                    enabled = !state.exporting,
-                    onClick = {
-                        if (state.playing == index) model.stopPlayback()
-                        else model.play(index, segment.startUs, segment.endUs)
-                    },
-                ) {
-                    Text(stringResource(if (state.playing == index) R.string.stop else R.string.play))
-                }
+            Track(model, state, index, segment, expanded == index) {
+                expanded = if (expanded == index) -1 else index
             }
         }
     }
+    }
+}
+
+@Composable
+private fun Track(
+    model: AnalysisViewModel,
+    state: AnalysisState,
+    index: Int,
+    segment: Segment,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val playing = state.playing == index
+    val idle = !state.exporting
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                stringResource(R.string.track, index + 1, formatDuration(segment.endUs - segment.startUs)),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(stringResource(R.string.range, formatDuration(segment.startUs), formatDuration(segment.endUs)))
+            state.boundaries.getOrNull(index)?.let {
+                val note = if (it.silenceUs > 0) {
+                    stringResource(R.string.silence_after, seconds(it.silenceUs))
+                } else {
+                    stringResource(R.string.manual_cut)
+                }
+                Text(note, style = MaterialTheme.typography.bodySmall)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    enabled = idle,
+                    onClick = {
+                        if (playing) model.stopPlayback() else model.play(index, segment.startUs, segment.endUs)
+                    },
+                ) {
+                    Text(stringResource(if (playing) R.string.stop else R.string.play))
+                }
+                OutlinedButton(enabled = idle, onClick = onToggle) {
+                    Text(stringResource(if (expanded) R.string.done else R.string.edit))
+                }
+            }
+            if (playing) {
+                val first = segment.startUs.toFloat()
+                val last = maxOf(first, (segment.endUs - 500_000).toFloat())
+                Text(stringResource(R.string.now_at, formatDuration(state.positionUs)))
+                Slider(
+                    value = state.positionUs.toFloat().coerceIn(first, last),
+                    onValueChange = { model.seek(it.toLong()) },
+                    valueRange = first..last,
+                )
+                Button(onClick = model::cutHere, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.cut_here))
+                }
+            }
+            if (expanded) {
+                if (index == 0) {
+                    Text(stringResource(R.string.first_track_note))
+                } else {
+                    val cut = index - 1
+                    Text(stringResource(R.string.move_start))
+                    for (row in listOf(listOf(-5.0, -1.0, -0.1), listOf(0.1, 1.0, 5.0))) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            for (step in row) {
+                                OutlinedButton(
+                                    enabled = idle,
+                                    onClick = { model.moveCut(cut, (step * 1_000_000).toLong()) },
+                                    contentPadding = PaddingValues(4.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text((if (step > 0) "+" else "") + step + " s")
+                                }
+                            }
+                        }
+                    }
+                    OutlinedButton(
+                        enabled = idle,
+                        onClick = {
+                            // Three seconds either side of the start of this track.
+                            model.play(index, maxOf(0, segment.startUs - 3_000_000), segment.startUs + 3_000_000)
+                        },
+                    ) {
+                        Text(stringResource(R.string.play_boundary))
+                    }
+                    OutlinedButton(enabled = idle, onClick = { model.removeCut(cut) }) {
+                        Text(stringResource(R.string.merge_previous))
+                    }
+                }
+            }
+        }
     }
 }
 

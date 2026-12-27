@@ -38,4 +38,17 @@
     <string name="saved">Saved %1$d tracks in a new folder. The original was not changed.</string>
     <string name="save_cancelled">Saving cancelled. Tracks saved: %1$d</string>
     <string name="save_failed">Saving failed. Tracks saved: %1$d. Check free space and folder access.</string>
+    <string name="edit">Edit</string>
+    <string name="done">Done</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="now_at">Now at %1$s</string>
+    <string name="cut_here">Cut here</string>
+    <string name="first_track_note">The first track starts at the beginning. To change where it ends, edit track 2.</string>
+    <string name="move_start">Move the start of this track</string>
+    <string name="play_boundary">Play around the start</string>
+    <string name="merge_previous">Merge with the previous track</string>
+    <string name="manual_cut">Manual cut at the end</string>
+    <string name="manual_active">You edited the cuts, so the detection sliders are locked.</string>
+    <string name="reset_cuts">Return to automatic cuts</string>
 </resources>

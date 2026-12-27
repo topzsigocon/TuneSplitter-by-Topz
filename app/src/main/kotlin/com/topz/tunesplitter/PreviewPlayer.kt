@@ -61,6 +61,10 @@ class PreviewPlayer(context: Context, onStopped: () -> Unit, onError: () -> Unit
         player.play()
     }
 
+    val positionUs: Long get() = player.currentPosition * 1000
+
+    fun seek(positionUs: Long) = player.seekTo(positionUs / 1000)
+
     fun stop() {
         stopMessage?.cancel()
         player.stop()

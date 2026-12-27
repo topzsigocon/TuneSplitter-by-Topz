@@ -10,11 +10,13 @@ import androidx.lifecycle.viewModelScope
 import com.topz.tunesplitter.audio.LevelAnalyzer
 import com.topz.tunesplitter.audio.Mp3Exporter
 import com.topz.tunesplitter.model.Boundary
+import com.topz.tunesplitter.model.CutEditor
 import com.topz.tunesplitter.model.DetectionSettings
 import com.topz.tunesplitter.model.WINDOW_US
 import com.topz.tunesplitter.model.detectBoundaries
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -31,6 +33,10 @@ data class AnalysisState(
     val exporting: Boolean = false,
     val exported: Int = 0,
     val exportResult: ExportResult? = null,
+    val positionUs: Long = 0,
+    val manual: Boolean = false,
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
     val progress: Float = 0f,
     val finished: Boolean = false,
     val failed: Boolean = false,
@@ -46,6 +52,12 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
     private val exporter = Mp3Exporter(application)
     private var player: PreviewPlayer? = null
     private var levels = FloatArray(0)
+    private var editor: CutEditor? = null
+    private var ticker: Job? = null
+
+    /** Finished work stays available while the app is running, so Back does not lose edits. */
+    private class Session(val levels: FloatArray, val editor: CutEditor, val state: AnalysisState)
+    private val sessions = mutableMapOf<Uri, Session>()
 
     var state by mutableStateOf<AnalysisState?>(null)
         private set
@@ -58,10 +70,68 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
             onError = { state = state?.copy(playing = null, playbackFailed = true) },
         ).also { player = it }
         preview.play(current.uri, startUs, endUs)
-        state = state?.copy(playing = index, playbackFailed = false)
+        state = state?.copy(playing = index, playbackFailed = false, positionUs = startUs)
+        ticker?.cancel()
+        ticker = viewModelScope.launch {
+            while (state?.playing != null) {
+                delay(200)
+                if (state?.playing != null) state = state?.copy(positionUs = preview.positionUs)
+            }
+        }
+    }
+
+    fun seek(positionUs: Long) {
+        player?.seek(positionUs)
+        state = state?.copy(positionUs = positionUs)
+    }
+
+    fun cutHere() {
+        val position = player?.positionUs ?: return
+        edit { add(position) }
+    }
+
+    fun moveCut(index: Int, deltaUs: Long) {
+        edit { move(index, deltaUs) }
+    }
+
+    fun removeCut(index: Int) {
+        edit { remove(index) }
+    }
+
+    fun undo() {
+        edit { undo() }
+    }
+
+    fun redo() {
+        edit { redo() }
+    }
+
+    fun resetCuts() {
+        val current = state ?: return
+        val automatic = detectBoundaries(levels, current.durationUs, current.settings)
+        edit { reset(automatic) }
+    }
+
+    private fun edit(change: CutEditor.() -> Unit) {
+        val target = editor ?: return
+        if (state?.exporting != false) return
+        stopPlayback()
+        target.change()
+        publish(target)
+    }
+
+    private fun publish(source: CutEditor) {
+        state = state?.copy(
+            boundaries = source.cuts,
+            manual = source.manual,
+            canUndo = source.canUndo,
+            canRedo = source.canRedo,
+            exportResult = null,
+        )
     }
 
     fun stopPlayback() {
+        ticker?.cancel()
         player?.stop()
         state = state?.copy(playing = null)
     }
@@ -107,6 +177,13 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
     fun start(uri: Uri, name: String, isMp3: Boolean) {
         job?.cancel()
         levels = FloatArray(0)
+        editor = null
+        sessions[uri]?.let { session ->
+            levels = session.levels
+            editor = session.editor
+            state = session.state
+            return
+        }
         val settings = state?.settings ?: DetectionSettings()
         state = AnalysisState(uri, name, isMp3, settings = settings)
         job = viewModelScope.launch {
@@ -138,24 +215,28 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
     /** Re-runs detection on the stored levels; the audio is not decoded again. */
     fun apply(settings: DetectionSettings) {
         val current = state ?: return
-        val boundaries = if (current.finished) {
-            detectBoundaries(levels, current.durationUs, settings)
-        } else {
-            emptyList()
-        }
         if (current.exporting) return
-        player?.stop()
-        state = current.copy(settings = settings, boundaries = boundaries, playing = null, exportResult = null)
+        state = current.copy(settings = settings)
+        if (!current.finished) return
+        val automatic = detectBoundaries(levels, current.durationUs, settings)
+        val target = editor ?: CutEditor(current.durationUs, automatic).also { editor = it }
+        if (target.manual) return
+        stopPlayback()
+        target.detected(automatic)
+        publish(target)
     }
 
     fun close() {
-        if (state?.exporting == true) {
+        val current = state ?: return
+        if (current.exporting) {
             cancelExport()
             return
         }
-        player?.stop()
+        stopPlayback()
         job?.cancel()
+        editor?.let { sessions[current.uri] = Session(levels, it, state ?: current) }
         levels = FloatArray(0)
+        editor = null
         state = null
     }
 }
